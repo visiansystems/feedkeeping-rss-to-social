@@ -1,0 +1,41 @@
+name: RSS to social
+
+on:
+  schedule:
+    - cron: "17 * * * *" # every hour
+  workflow_dispatch:
+
+permissions:
+  contents: write # to save state/seen.json, so nothing is posted twice
+
+concurrency: rss-to-social
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Post new items
+        env:
+          FEEDKEEPING_KEY: ${{ secrets.FEEDKEEPING_KEY }}
+          FEED_URL: ${{ vars.FEED_URL }}
+          PLATFORMS: ${{ vars.PLATFORMS }}
+          PROFILE: ${{ vars.PROFILE }}
+          TEMPLATE: ${{ vars.TEMPLATE }}
+          REQUIRE_APPROVAL: ${{ vars.REQUIRE_APPROVAL }}
+        run: |
+          if [ -z "$FEED_URL" ] || [ -z "$FEEDKEEPING_KEY" ]; then
+            echo "::notice::Set the FEEDKEEPING_KEY secret and the FEED_URL variable to start posting."
+            exit 0
+          fi
+          python rss_to_social.py
+      - name: Save what was posted
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/seen.json 2>/dev/null || exit 0
+          git diff --cached --quiet || { git commit -m "Seen feed items" && git push; }
