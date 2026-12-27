@@ -1,6 +1,6 @@
 # RSS to social
 
-Post every new article from your blog's RSS or Atom feed to LinkedIn, X, Threads, Bluesky, Facebook, Mastodon or any other network [Feedkeeping](https://feedkeeping.com) supports. It runs as a scheduled GitHub Action, so there is no server to keep running.
+Post every new article from your blog's RSS or Atom feed to LinkedIn, X, Bluesky, Mastodon or any other network [Feedkeeping](https://feedkeeping.com) supports. It runs as a scheduled GitHub Action, so there is no server to keep running.
 
 ```
 How we cut our build time in half
@@ -17,7 +17,7 @@ One Python file and one workflow, standard library only.
 3. In your repo, go to **Settings → Secrets and variables → Actions**:
    - **Secret** `FEEDKEEPING_KEY`: your API key.
    - **Variable** `FEED_URL`: your feed, e.g. `https://example.com/rss.xml`.
-   - **Variable** `PLATFORMS` (optional): e.g. `linkedin,x,threads,bluesky` (the default).
+   - **Variable** `PLATFORMS` (optional): e.g. `linkedin,x,bluesky,mastodon` (the default).
 4. Open **Actions → RSS to social → Run workflow** once.
 
 The first run only remembers what is already in the feed, so your back catalogue isn't posted all at once. From then on, the workflow checks every hour and posts each new item once. What it has posted is kept in `state/seen.json`, which the workflow commits back to the repo.
@@ -28,7 +28,7 @@ All optional, set as repository variables:
 
 | Variable | Default | |
 |---|---|---|
-| `PLATFORMS` | `linkedin,x,threads,bluesky` | Networks to post to: `linkedin`, `x`, `threads`, `bluesky`, `facebook`, `mastodon`, `telegram`, `discord`, `slack`, `devto`, … |
+| `PLATFORMS` | `linkedin,x,bluesky,mastodon` | Networks to post to: `linkedin`, `x`, `bluesky`, `mastodon`, `telegram`, `discord`, `slack`, `devto` (`threads` and `facebook` are waiting for the networks' approval, so most accounts can't connect them yet) |
 | `TEMPLATE` | `{title}\n\n{link}` | The post text. Placeholders: `{title}`, `{link}`, `{summary}` (HTML stripped, up to 280 characters). |
 | `PROFILE` | `default` | Which Feedkeeping brand posts it. |
 | `REQUIRE_APPROVAL` | off | `true` holds each post in your Feedkeeping dashboard until you approve it. |
@@ -54,7 +54,7 @@ It reads the feed, finds items whose id (`<guid>` or Atom `<id>`) it hasn't seen
 curl -X POST https://feedkeeping.com/api/v1/posts \
   -H "Authorization: Bearer $FEEDKEEPING_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"caption": "How we cut our build time in half\n\nhttps://…", "platforms": ["linkedin", "x", "threads", "bluesky"]}'
+  -d '{"caption": "How we cut our build time in half\n\nhttps://…", "platforms": ["linkedin", "x", "bluesky", "mastodon"]}'
 ```
 
 If a post fails, the item isn't marked as seen, so the next run tries again, and the run is marked as failed so you notice.

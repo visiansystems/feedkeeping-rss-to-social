@@ -5,7 +5,7 @@ Standard library only. Settings come from environment variables:
 
   FEEDKEEPING_KEY      API key (required)
   FEED_URL             RSS or Atom feed (required)
-  PLATFORMS            comma-separated networks, default "linkedin,x,threads,bluesky"
+  PLATFORMS            comma-separated networks, default "linkedin,x,bluesky,mastodon"
   PROFILE              Feedkeeping brand slug, default "default"
   TEMPLATE             post text, default "{title}\n\n{link}". Placeholders: {title} {link} {summary}
   MAX_POSTS            most items to post in one run, default 3 (oldest first)
@@ -82,7 +82,7 @@ def main():
     feed = env("FEED_URL")
     if not feed or not env("FEEDKEEPING_KEY"):
         sys.exit("Set FEED_URL and FEEDKEEPING_KEY.")
-    platforms = [p.strip() for p in env("PLATFORMS", "linkedin,x,threads,bluesky").split(",") if p.strip()]
+    platforms = [p.strip() for p in env("PLATFORMS", "linkedin,x,bluesky,mastodon").split(",") if p.strip()]
     template = env("TEMPLATE", "{title}\n\n{link}").replace("\\n", "\n")
     state_file = env("STATE_FILE", "state/seen.json")
     dry = truthy("DRY_RUN")
